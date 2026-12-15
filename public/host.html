@@ -12,6 +12,7 @@
 <main id="app"></main>
 <script src="/qrcode.js"></script>
 <script src="/avatar.js"></script>
+<script src="/kutlama.js"></script>
 <script>
 // Sunucu (büyük) ekranı: lobi, soru, sonuç ve kürsü. Öğretmen buradan yönetir.
 const app = document.getElementById('app'), kopuk = document.getElementById('kopuk');
@@ -22,12 +23,45 @@ const HARF = ['A','B','C','D'];
 const UCAK = '<svg class="plane" id="plane" viewBox="0 0 34 34" aria-hidden="true"><path d="M31 17 20 13 13 4h-3l3 9H7l-3-3H2l2 7-2 7h2l3-3h6l-3 9h3l7-9 11-4z" fill="#FFFFFF"/></svg>';
 let D = null, anahtar = '', raf = 0, ses = true, actx = null;
 
-function bip(f, d=0.12, tip='triangle'){
+function sesBaglam(){ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state === 'suspended') actx.resume(); return actx; }
+function bip(f, d=0.12, tip='triangle', hacim=0.08, gecikme=0){
   if(!ses) return;
-  try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)();
-    const o = actx.createOscillator(), g = actx.createGain(); o.type = tip; o.frequency.value = f; g.gain.value = 0.08;
-    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + d); o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + d);
+  try{ const a = sesBaglam(), t = a.currentTime + gecikme, o = a.createOscillator(), g = a.createGain(); o.type = tip; o.frequency.value = f;
+    g.gain.setValueAtTime(hacim, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d);
   }catch(e){}
+}
+// Kutlama sesleri: gürültüden trampet ve zil, notalardan fanfar
+let gurultuTampon = null;
+function gurultu(d, hacim, tur, frek, gecikme=0){
+  if(!ses) return;
+  try{ const a = sesBaglam(), t = a.currentTime + gecikme;
+    if(!gurultuTampon){ gurultuTampon = a.createBuffer(1, a.sampleRate * 1.5, a.sampleRate); const v = gurultuTampon.getChannelData(0); for(let i = 0; i < v.length; i++) v[i] = Math.random()*2 - 1; }
+    const k = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); k.buffer = gurultuTampon; f.type = tur; f.frequency.value = frek;
+    g.gain.setValueAtTime(hacim, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); k.connect(f).connect(g).connect(a.destination); k.start(t); k.stop(t + d);
+  }catch(e){}
+}
+function trampet(sure){ for(let t = 0; t < sure; t += Math.max(0.035, 0.09 - 0.055*(t/sure))) gurultu(0.07, 0.05 + 0.22*(t/sure), 'bandpass', 1900, t); }
+function zil(){ gurultu(1.6, 0.22, 'highpass', 5200); }
+function fanfar(){ [392, 523, 659, 784].forEach((f,i) => bip(f, 0.2, 'square', 0.045, i*0.11)); [523, 659, 784, 1047].forEach(f => bip(f, 1.3, 'triangle', 0.07, 0.46)); }
+
+/* ---------- KÜRSÜ TÖRENİ: 3. → 2. → trampet → birinci + konfeti ----------
+   Zamanlama style.css'teki .final kurallarıyla aynıdır. Ekran tören sırasında yeniden çizilse de
+   --g (geçen süre) sayesinde animasyonlar kaldığı yerden sürer; sesler ve konfeti yalnızca bir kez çalar. */
+const BIRINCI = 4.8;
+let finalBas = 0, torenZ = [];
+function torenTemizle(){ torenZ.forEach(clearTimeout); torenZ = []; KUTLAMA.durdur(); }
+function zaman(sn, f){ torenZ.push(setTimeout(f, sn*1000)); }
+function birinciKonum(){ const r = document.querySelector('.final .p1 .yuzkutu'); if(!r) return [innerWidth/2, innerHeight/2]; const b = r.getBoundingClientRect(); return [b.left + b.width/2, b.top + b.height/2]; }
+function torenBaslat(){
+  torenTemizle(); finalBas = performance.now();
+  zaman(0.6, () => bip(392, 0.35, 'triangle', 0.1));
+  zaman(1.8, () => bip(523, 0.35, 'triangle', 0.1));
+  zaman(3.0, () => trampet(BIRINCI - 3.05));
+  zaman(BIRINCI, () => { zil(); fanfar(); KUTLAMA.kenarlar(160); KUTLAMA.yagdir(9); });
+  zaman(BIRINCI + 0.35, () => KUTLAMA.nokta(...birinciKonum(), 130));
+  zaman(BIRINCI + 1.6, () => KUTLAMA.kenarlar(110));
+  zaman(BIRINCI + 3.2, () => { KUTLAMA.kenarlar(110); bip(1047, 0.5, 'triangle', 0.05); });
+  zaman(BIRINCI + 5.2, () => KUTLAMA.nokta(...birinciKonum(), 100));
 }
 const gonder = veri => fetch('/api/host', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({...veri, key:KEY})}).catch(() => {});
 function ciz(html){ cancelAnimationFrame(raf); app.innerHTML = html; }
@@ -41,7 +75,8 @@ es.onmessage = e => { const d = JSON.parse(e.data); d.alindi = performance.now()
   if(d.faz === 'yetkisiz'){ es.close(); return ciz('<div class="panel center grow"><h1>Bu ekran yalnızca öğretmen bilgisayarından açılır</h1><p class="muted">Başka cihazdan açmak için terminalde yazan anahtarlı adresi kullanın.</p></div>'); }
   const simdi = d.faz + (d.soru ? d.soru.no : '');
   if(simdi !== onceki){ if(d.faz === 'tanit') bip(440); if(d.faz === 'sonuc'){ bip(660); setTimeout(() => bip(990, .18), 110); }
-    if(d.faz === 'final') [523,659,784,1047].forEach((f,i) => setTimeout(() => bip(f, .2), i*140)); }
+    if(d.faz === 'final') torenBaslat(); }
+  if(d.faz !== 'final' && finalBas){ finalBas = 0; torenTemizle(); }
   durumCiz();
 };
 
@@ -100,11 +135,17 @@ function durumCiz(){
         <button class="go" data-act="ileri">${son ? 'Sonuçları göster' : 'Sonraki soru'}</button></div>`); }
 
   if(D.faz === 'final'){ const L = D.oyuncular, yer = [L[1], L[0], L[2]], cls = ['p2','p1','p3'], no = [2,1,3];
-    return ciz(`<div class="panel center"><div class="eyebrow">Yarış bitti</div><div class="big">${L[0] ? 'Kazanan: ' + esc(L[0].ad) : 'Oyuncu yok'}</div>
-        <div class="podium">${yer.map((o,i) => o ? `<div class="step ${cls[i]}">${AVATAR.html(o.av, 72)}<span class="nm">${esc(o.ad)}</span><span class="num">${fmt(o.puan)}</span><div class="bar">${no[i]}</div></div>` : '').join('')}</div></div>
-      <ol class="board two">${L.map((o,i) => `<li><span class="num">${i+1}.</span><span class="nm">${AVATAR.html(o.av, 30)}${esc(o.ad)}</span>
+    // Tören başladıktan sonra geçen süre; sayfa tören sırasında açıldıysa doğrudan son hâli gösterilir.
+    const g = finalBas ? (performance.now() - finalBas) / 1000 : 99;
+    const yuz = (o, px) => AVATAR.html(o.av, px) || `<span class="av harf" style="width:${px}px;height:${px}px;font-size:${Math.round(px*.45)}px">${esc(o.ad.slice(0,1))}</span>`;
+    return ciz(`<div class="panel center final" style="--g:${g.toFixed(2)}s"><div class="eyebrow">Yarış bitti</div>
+        <div class="ilan">${L[0] ? `<div class="big bas">Sıralama açıklanıyor…</div><div class="big once">Ve birinci…</div><div class="big sonra">Kazanan: <span class="altin">${esc(L[0].ad)}</span></div>` : '<div class="big">Oyuncu yok</div>'}</div>
+        <div class="podium">${yer.map((o,i) => o ? `<div class="step ${cls[i]}">${cls[i] === 'p1' ? '<span class="isik" aria-hidden="true"></span>' : ''}
+          <div class="yuzkutu">${cls[i] === 'p1' ? KUTLAMA.TAC : ''}${yuz(o, cls[i] === 'p1' ? 104 : 72)}</div>
+          <span class="nm">${esc(o.ad)}</span><span class="num">${fmt(o.puan)}</span><div class="bar">${no[i]}</div></div>` : '').join('')}</div></div>
+      <ol class="board two gec" style="--g:${g.toFixed(2)}s">${L.map((o,i) => `<li><span class="num">${i+1}.</span><span class="nm">${AVATAR.html(o.av, 30)}${esc(o.ad)}</span>
         <span class="gain">${o.dogru}/${s ? s.toplam : 0} doğru</span><span class="num">${fmt(o.puan)}</span></li>`).join('')}</ol>
-      <div class="row"><button class="go" data-act="tekrar">Aynı oyuncularla tekrar</button><button class="ghost" data-act="yeni">Yeni oyun (yeni PIN)</button></div>`); }
+      <div class="row gec" style="--g:${g.toFixed(2)}s"><button class="go" data-act="tekrar">Aynı oyuncularla tekrar</button><button class="ghost" data-act="yeni">Yeni oyun (yeni PIN)</button></div>`); }
 }
 
 function saat(){

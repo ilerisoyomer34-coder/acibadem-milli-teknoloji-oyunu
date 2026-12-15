@@ -42,7 +42,7 @@ Tahtada soru sayısını (10, 15 ya da 20) ve soru süresini (15, 20 ya da 30 sa
 - Herkes cevaplayınca ya da süre bitince soru kapanır. Beklemek istemezseniz **Süreyi bitir**'e basın.
 - Tahtada doğru cevap, her şıkkı kaç kişinin seçtiği, kısa bir "Biliyor muydun?" bilgisi ve sıralama görünür.
 - Devam etmek için **Sonraki soru**'ya basın.
-- Son sorudan sonra kürsü ve tam sıralama çıkar.
+- Son sorudan sonra kürsü töreni başlar: önce üçüncü, sonra ikinci kürsüye çıkar; trampet sesinin ardından birinci açıklanır, başına taç konur ve ekranda konfetiler patlar. Tabletlerde de sonuç aynı anda açılır; birincinin tabletinde de konfeti patlar. Tören yaklaşık 6 saniye sürer, sonra tam sıralama ve düğmeler çıkar.
 
 ### 5. Yeni tur
 
@@ -126,6 +126,7 @@ Sorular `sorular/` klasöründe, konu başına bir dosyadadır. Her satır şu b
 | `public/play.html` | Tablet (oyuncu) ekranı |
 | `public/avatar.js`, `public/avatar/` | Profil resimleri (8 milli teknoloji resmi) |
 | `public/style.css` | Görünüm |
+| `public/kutlama.js` | Kürsü töreni için konfeti ve taç |
 | `public/logolar.jpg` | Okul ve takım logoları (her ekranın sağ üst köşesinde) |
 | `public/qrcode.js` | Kare kod üretimi ([qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), MIT lisansı) |
 | `render.yaml`, `package.json` | Yayın ayarları |

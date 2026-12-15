@@ -118,6 +118,51 @@ input.pinin{font-family:var(--display);font-size:2.2rem;letter-spacing:.25em;tex
 @keyframes rise{from{transform:scaleY(.1)}to{transform:none}}
 @keyframes pop{from{transform:scale(.85);opacity:.3}to{transform:none;opacity:1}}
 .pop{animation:pop .25s ease-out}
+/* ---------- Kürsü töreni (bitiş ekranı) ----------
+   --g: tören başladıktan sonra geçen süre (JS verir). Her adımın gecikmesi "zaman - --g" olduğu için ekran
+   tören sırasında yeniden çizilse de animasyon kaldığı yerden sürer. Zaman çizelgesi (saniye):
+   0,6 üçüncü kürsüye çıkar · 1,8 ikinci · 2,6 "Ve birinci…" · 3,0 trampet, birinci kürsü yükselir
+   4,8 birinci açıklanır: ışık, taç, konfeti · 6,2 tam sıralama ve düğmeler. */
+.ilan{display:grid;place-items:center;position:relative;z-index:2}
+.ilan > *{grid-area:1/1}
+.final .once{opacity:0;animation:gel .5s ease-out calc(var(--once,2.6s) - var(--g)) both,
+  nabiz2 .7s ease-in-out calc(var(--once,2.6s) - var(--g)) infinite alternate, git .25s ease-in calc(4.55s - var(--g)) forwards}
+.final.tablet{--once:0s}
+.final.tablet .once,.final.tablet .sonra{display:flex;flex-direction:column;align-items:center;gap:10px}
+.final.tablet .yuzkutu{margin-top:40px}
+.final .bas{opacity:0;animation:gel .5s ease-out calc(0s - var(--g)) both,git .25s ease-in calc(2.35s - var(--g)) forwards}
+.final .sonra{animation:buyuk .8s cubic-bezier(.2,1.5,.4,1) calc(4.8s - var(--g)) both}
+.final .step{--t:0s} .final .p3{--t:.6s} .final .p2{--t:1.8s} .final .p1{--t:3s}
+.final .step .bar{animation:yuksel .7s cubic-bezier(.2,.9,.3,1.15) calc(var(--t) - var(--g)) both}
+.final .p1 .bar{animation:yuksel 1.7s cubic-bezier(.35,.6,.3,1) calc(var(--t) - var(--g)) both, parla 1.3s ease-in-out calc(4.8s - var(--g)) infinite alternate}
+.final .step > :not(.bar):not(.isik){animation:gel .5s ease-out calc(var(--t) + .3s - var(--g)) both}
+.final .p1 > :not(.bar):not(.isik){animation:buyuk .75s cubic-bezier(.2,1.6,.4,1) calc(4.8s - var(--g)) both}
+.final .p1{position:relative;isolation:isolate}
+.gec{animation:gel .5s ease-out calc(6.2s - var(--g,99s)) both}
+/* kazananın arkasında dönen ışık huzmeleri */
+.isik{position:absolute;left:50%;top:52px;width:400px;height:400px;margin:-200px 0 0 -200px;border-radius:50%;z-index:-1;pointer-events:none;
+  background:repeating-conic-gradient(rgba(255,214,74,.45) 0deg 9deg,transparent 9deg 24deg);
+  -webkit-mask-image:radial-gradient(circle,#000 16%,transparent 68%);mask-image:radial-gradient(circle,#000 16%,transparent 68%);
+  animation:belir 1s ease-out calc(4.8s - var(--g)) both,don 18s linear infinite}
+/* taç: kazananın resminin üstüne yukarıdan düşer */
+.yuzkutu{position:relative;display:inline-block;line-height:0}
+.tac{position:absolute;left:50%;bottom:84%;width:60%;transform:translateX(-50%) rotate(-10deg);transform-origin:50% 100%;
+  filter:drop-shadow(0 3px 4px rgba(0,0,0,.35));pointer-events:none;z-index:1}
+.final .tac{animation:tac .8s cubic-bezier(.3,1.5,.5,1) calc(5.05s - var(--g)) both}
+.av.harf{display:inline-grid;place-items:center;background:var(--t4);color:#fff;font-family:var(--display);font-weight:800;line-height:1}
+/* altın yazı: kazananın adı */
+.altin{background:linear-gradient(100deg,#9A6A00 0%,#E0A100 40%,#9A6A00 70%,#C98E00 100%);background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:parilti 2.6s linear infinite}
+@media (prefers-color-scheme: dark){.altin{background-image:linear-gradient(100deg,#E0A100 0%,#FFF1A8 45%,#E0A100 70%,#FFD84D 100%)}}
+@keyframes gel{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes git{to{opacity:0;transform:scale(1.25)}}
+@keyframes nabiz2{from{transform:scale(1)}to{transform:scale(1.08)}}
+@keyframes buyuk{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:none}}
+@keyframes yuksel{from{transform:scaleY(0)}to{transform:none}}
+@keyframes parla{from{box-shadow:0 0 0 rgba(245,197,66,0)}to{box-shadow:0 0 48px rgba(245,197,66,.8)}}
+@keyframes belir{from{opacity:0}to{opacity:1}}
+@keyframes tac{0%{opacity:0;transform:translateX(-50%) translateY(-200px) rotate(-55deg)}55%{opacity:1}100%{opacity:1;transform:translateX(-50%) rotate(-10deg)}}
+@keyframes parilti{from{background-position:0% 50%}to{background-position:220% 50%}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 
 /* profil resimleri */

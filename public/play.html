@@ -12,6 +12,7 @@
 <header class="logolar"><img src="/logolar.jpg" alt="Özel Acıbadem Okulları · AKINCI Robotik Olimpiyat Takımı · BART Team"></header>
 <main id="app"></main>
 <script src="/avatar.js"></script>
+<script src="/kutlama.js"></script>
 <script>
 // Oyuncu ekranı (iPad). Sunucudan gelen duruma göre çizilir; doğru cevabı sunucu söyleyene kadar bilmez.
 const app = document.getElementById('app'), kopuk = document.getElementById('kopuk');
@@ -75,8 +76,26 @@ function baglan(){
   es.onmessage = e => {
     const d = JSON.parse(e.data);
     if(d.faz === 'yok'){ es.close(); es = null; id = null; depo.sil(); D = null; kopuk.hidden = true; return giris(); }
-    d.alindi = performance.now(); D = d; durumCiz();
+    d.alindi = performance.now();
+    if(d.faz === 'final' && D && D.faz !== 'final') torenBaslat(d);       // tahtadaki törenle aynı anda başlar
+    if(d.faz !== 'final' && finalBas){ finalBas = 0; torenTemizle(); }
+    D = d; durumCiz();
   };
+}
+
+/* ---------- KÜRSÜ TÖRENİ ----------
+   Tahtada birinci açıklanana kadar (BIRINCI saniye) tablet sırayı göstermez; sonra sonuç çıkar.
+   Birinciye taç ve bol konfeti, ikinci ve üçüncüye biraz konfeti. */
+const BIRINCI = 4.8;
+let finalBas = 0, torenZ = [];
+function torenTemizle(){ torenZ.forEach(clearTimeout); torenZ = []; KUTLAMA.durdur(); }
+function torenBaslat(d){
+  torenTemizle(); finalBas = performance.now();
+  const orta = () => { const r = document.querySelector('.final .yuzkutu'); if(!r) return [innerWidth/2, innerHeight/2]; const b = r.getBoundingClientRect(); return [b.left + b.width/2, b.top + b.height/2]; };
+  if(d.sira === 1) torenZ.push(setTimeout(() => { KUTLAMA.kenarlar(120); KUTLAMA.yagdir(7); }, BIRINCI*1000),
+                               setTimeout(() => KUTLAMA.nokta(...orta(), 110), (BIRINCI + .35)*1000),
+                               setTimeout(() => KUTLAMA.kenarlar(90), (BIRINCI + 2)*1000));
+  else if(d.sira <= 3) torenZ.push(setTimeout(() => KUTLAMA.nokta(...orta(), 70), (BIRINCI + .35)*1000));
 }
 
 /* ---------- OYUN EKRANLARI ---------- */
@@ -123,10 +142,14 @@ function durumCiz(){
       <p class="muted">Sıran: <b class="num">${D.sira}</b> / ${D.toplam}</p>
       <div class="fact"><b>Biliyor muydun?</b>${esc(r.bilgi)}</div></div>`); }
 
-  if(D.faz === 'final') return ciz(`<div class="panel center grow pop"><div class="eyebrow">Yarış bitti</div>${AVATAR.html(D.av, 96)}
-    <div class="big">${D.sira}. oldun</div>
-    <p style="font-weight:800;font-size:1.3rem">${esc(D.ad)} · <span class="num">${fmt(D.puan)}</span> puan</p>
-    <p class="muted">${D.soru ? D.soru.toplam : ''} sorudan ${D.dogruSayisi} doğru</p></div>`);
+  if(D.faz === 'final'){ const g = finalBas ? (performance.now() - finalBas) / 1000 : 99, bir = D.sira === 1;
+    return ciz(`<div class="panel center grow final tablet" style="--g:${g.toFixed(2)}s"><div class="ilan">
+      <div class="once"><div class="eyebrow">Yarış bitti</div><div class="big">Gözler tahtada!</div><p class="muted">Kazanan açıklanıyor…</p></div>
+      <div class="sonra"><div class="eyebrow">Yarış bitti</div>
+        <div class="yuzkutu">${bir ? KUTLAMA.TAC : ''}${AVATAR.html(D.av, 96) || `<span class="av harf" style="width:96px;height:96px;font-size:43px">${esc(D.ad.slice(0,1))}</span>`}</div>
+        <div class="big">${bir ? '<span class="altin">Birinci oldun!</span>' : D.sira + '. oldun'}</div>
+        <p style="font-weight:800;font-size:1.3rem">${esc(D.ad)} · <span class="num">${fmt(D.puan)}</span> puan</p>
+        <p class="muted">${D.soru ? D.soru.toplam : ''} sorudan ${D.dogruSayisi} doğru</p></div></div></div>`); }
 }
 
 function saat(){
