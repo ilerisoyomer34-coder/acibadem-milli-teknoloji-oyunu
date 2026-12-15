@@ -47,7 +47,7 @@ function giris(){
     <div class="field"><label for="ad">Adın</label>
       <input id="ad" maxlength="16" autocomplete="off" autocapitalize="words" placeholder="Adını yaz" value="${esc(form.ad)}"></div>
     <div class="field"><div class="legend">Profil resmi <span class="muted">(isteğe bağlı)</span></div>
-      <div class="avsec">${AVATAR.liste.map(a => `<button type="button" class="avbtn" data-av="${a.id}" aria-pressed="${form.av===a.id}" aria-label="${a.ad}">${AVATAR.html(a.id, 56)}</button>`).join('')}</div></div>
+      <div class="avsec">${AVATAR.liste.map(a => `<button type="button" class="avbtn" data-av="${a.id}" aria-pressed="${form.av===a.id}" aria-label="${a.ad}">${AVATAR.html(a.id, 68)}</button>`).join('')}</div></div>
     <div class="err" role="alert">${esc(form.hata)}</div>
     <button class="go" type="submit">Katıl</button></form>`);
   // Resme dokununca seç, aynı resme tekrar dokununca seçimi kaldır. Formu yeniden çizmiyoruz ki yazılan isim silinmesin.

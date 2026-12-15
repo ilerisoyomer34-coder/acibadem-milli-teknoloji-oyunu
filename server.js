@@ -129,6 +129,7 @@ function hostIslem(b) {
 
 /* ---------- HTTP ---------- */
 const DOSYA = { '/': ['play.html', 'text/html'], '/host': ['host.html', 'text/html'], '/style.css': ['style.css', 'text/css'], '/qrcode.js': ['qrcode.js', 'text/javascript'], '/avatar.js': ['avatar.js', 'text/javascript'], '/logolar.jpg': ['logolar.jpg', 'image/jpeg'] };
+for (const a of AVATAR.liste) DOSYA[`/avatar/${a.id}.jpg`] = [`avatar/${a.id}.jpg`, 'image/jpeg'];   // profil resimleri
 const yerel = req => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
 
 // İstek yalnızca bu sunucunun kendi adreslerine yapılmışsa ve (varsa) Origin aynı adresse kabul edilir.

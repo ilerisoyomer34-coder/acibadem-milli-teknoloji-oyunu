@@ -124,7 +124,7 @@ Sorular `sorular/` klasöründe, konu başına bir dosyadadır. Her satır şu b
 | `sorular/` | Sorular ve seviyeleri |
 | `public/host.html` | Tahta (yönetici) ekranı |
 | `public/play.html` | Tablet (oyuncu) ekranı |
-| `public/avatar.js` | Profil resimleri |
+| `public/avatar.js`, `public/avatar/` | Profil resimleri (8 milli teknoloji resmi) |
 | `public/style.css` | Görünüm |
 | `public/logolar.jpg` | Okul ve takım logoları (her ekranın sağ üst köşesinde) |
 | `public/qrcode.js` | Kare kod üretimi ([qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), MIT lisansı) |

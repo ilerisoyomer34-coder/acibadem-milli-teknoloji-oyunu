@@ -121,15 +121,16 @@ input.pinin{font-family:var(--display);font-size:2.2rem;letter-spacing:.25em;tex
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 
 /* profil resimleri */
-.av{flex:none;border-radius:50%;vertical-align:middle;display:inline-block}
+.av{flex:none;border-radius:50%;vertical-align:middle;display:inline-block;object-fit:cover;-webkit-user-drag:none}
 .kim,.nm,.chip{display:inline-flex;align-items:center;gap:8px}
 .board .nm{display:flex}
 .chip{padding:5px 14px 5px 6px}
 .chip:not(:has(.av)){padding-left:14px}
-.avsec{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.avsec{display:grid;grid-template-columns:repeat(4,auto);gap:12px;justify-content:center}
 .avbtn{padding:3px;border-radius:50%;border:3px solid transparent;background:none;line-height:0;opacity:.75}
 .avbtn[aria-pressed=true]{border-color:var(--accent);opacity:1;transform:scale(1.08)}
 form .field:has(.avsec){max-width:520px}
+@media (max-width:520px){.avsec{gap:6px}.avbtn .av{width:56px;height:56px}}
 
 /* bekleme notu (oyuncu lobisi) */
 .bekle{display:flex;gap:14px;align-items:center;text-align:left;max-width:520px;background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:14px 18px}
