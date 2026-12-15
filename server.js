@@ -128,7 +128,7 @@ function hostIslem(b) {
 }
 
 /* ---------- HTTP ---------- */
-const DOSYA = { '/': ['play.html', 'text/html'], '/host': ['host.html', 'text/html'], '/style.css': ['style.css', 'text/css'], '/qrcode.js': ['qrcode.js', 'text/javascript'], '/avatar.js': ['avatar.js', 'text/javascript'] };
+const DOSYA = { '/': ['play.html', 'text/html'], '/host': ['host.html', 'text/html'], '/style.css': ['style.css', 'text/css'], '/qrcode.js': ['qrcode.js', 'text/javascript'], '/avatar.js': ['avatar.js', 'text/javascript'], '/logolar.jpg': ['logolar.jpg', 'image/jpeg'] };
 const yerel = req => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
 
 // İstek yalnızca bu sunucunun kendi adreslerine yapılmışsa ve (varsa) Origin aynı adresse kabul edilir.
@@ -250,7 +250,8 @@ http.createServer(async (req, res) => {
   if (req.method === 'GET' && d) {
     return fs.readFile(path.join(__dirname, 'public', d[0]), (hata, veri) => {
       if (hata) { res.writeHead(404); return res.end(); }
-      res.writeHead(200, { 'Content-Type': d[1] + '; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(veri);
+      const metin = d[1].startsWith('text/');   // resimler önbelleğe alınabilir, sayfalar her seferinde yeniden yüklenir
+      res.writeHead(200, { 'Content-Type': metin ? d[1] + '; charset=utf-8' : d[1], 'Cache-Control': metin ? 'no-store' : 'public, max-age=86400' }); res.end(veri);
     });
   }
   res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Bulunamadı');

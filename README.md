@@ -1,3 +1,5 @@
+<p align="right"><img src="public/logolar.jpg" alt="Özel Acıbadem Okulları · AKINCI Robotik Olimpiyat Takımı · BART Team" width="420"></p>
+
 # Acıbadem Milli Teknoloji Oyunu
 
 Türkiye'nin milli teknolojileri üzerine, sınıfça oynanan bir bilgi yarışması. Sorular akıllı tahtada açılır, öğrenciler kendi tabletlerinden cevap verir. Aynı anda 1–25 öğrenci oynayabilir.
@@ -124,6 +126,7 @@ Sorular `sorular/` klasöründe, konu başına bir dosyadadır. Her satır şu b
 | `public/play.html` | Tablet (oyuncu) ekranı |
 | `public/avatar.js` | Profil resimleri |
 | `public/style.css` | Görünüm |
+| `public/logolar.jpg` | Okul ve takım logoları (her ekranın sağ üst köşesinde) |
 | `public/qrcode.js` | Kare kod üretimi ([qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), MIT lisansı) |
 | `render.yaml`, `package.json` | Yayın ayarları |
 

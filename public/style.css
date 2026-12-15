@@ -19,6 +19,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font
   padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 #app{max-width:1100px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 body.oyuncu #app{max-width:900px}
+/* Okul ve takım logoları: her ekranın sağ üst köşesinde, oyun içeriğinin üstünde sabit durur. */
+body{display:flex;flex-direction:column}
+#app{width:100%;flex:1 0 auto;min-height:0}
+.logolar{width:100%;max-width:1100px;margin:0 auto 12px;display:flex;justify-content:flex-end;flex:none}
+body.oyuncu .logolar{max-width:900px}
+.logolar img{display:block;height:clamp(44px,7vh,72px);width:auto;max-width:100%;object-fit:contain;
+  background:#FFFFFF;padding:6px 14px;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+@media (max-width:520px){.logolar img{height:40px;padding:4px 10px;border-radius:10px}}
 h1,h2,h3,p{margin:0}
 h1,h2,.big,.pin,.go,.key,.secs,.verdict{font-family:var(--display);font-weight:800;line-height:1.1}
 h1{font-size:clamp(1.8rem,4.5vw,3rem)} h1 em{font-style:normal;color:var(--accent)}
