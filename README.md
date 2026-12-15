@@ -69,7 +69,9 @@ Tahtada soru sayısını (10, 15 ya da 20) ve soru süresini (15, 20 ya da 30 sa
 
 ## Sorular
 
-Yaklaşık 300 soru vardır. Konular: insansız hava araçları, uçak ve helikopterler, uzay ve uydular, kara araçları ve savunma, denizcilik, otomobil ve elektrikli araçlar, raylı sistemler ve büyük projeler, enerji ve maden, bilim insanları, yazılım ve dijital teknoloji, bilim ve teknoloji tarihimiz.
+Yaklaşık 400 soru vardır. Konular: insansız hava araçları, uçak ve helikopterler, uzay ve uydular, kara araçları ve savunma, denizcilik, otomobil ve elektrikli araçlar, raylı sistemler ve büyük projeler, enerji ve maden, bilim insanları, yazılım ve dijital teknoloji, bilim ve teknoloji tarihimiz.
+
+"Millî Teknoloji ve Bağımsız Gelecek" bilgi yarışmasının 100 sorusu da bankadadır (`sorular/12-bilgi-yarismasi.js`): yarışmanın 1. turundaki 30 basit soru "bilinen", 2. ve 3. turdaki 70 soru "orta" seviyededir.
 
 Her turda sorular rastgele seçilir; daha bilinen sorular turun başında, biraz daha zor olanlar sonunda gelir.
 
