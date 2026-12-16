@@ -43,20 +43,21 @@ function yeniOyun() {
 }
 const siralama = () => [...G.oyuncular.values()].sort((a, b) => b.puan - a.puan);
 const soruGorunum = () => { const s = G.sorular[G.qi]; return s ? { no: G.qi + 1, toplam: G.sorular.length, k: s.k, q: s.q, siklar: s.siklar.map(x => x.t) } : null; };
-const kalanMs = () => (G.faz === 'soru' || G.faz === 'tanit') ? Math.max(0, G.bitis - Date.now()) : 0;
+const OTOMATIK_GECIS = 3;   // cevap gösterildikten kaç saniye sonra sıradaki soruya (son soruda sonuçlara) kendiliğinden geçilir
+const kalanMs = () => ['soru', 'tanit', 'sonuc'].includes(G.faz) ? Math.max(0, G.bitis - Date.now()) : 0;
 
 function hostDurum() {
   const s = G.sorular[G.qi], liste = siralama();
   return { rol: 'host', faz: G.faz, pin: G.pin, port: PORT, adresler: lan(), ayar: G.ayar, maks: MAKS,
     oyuncular: liste.map(o => ({ id: o.kod, ad: o.ad, av: o.av, puan: o.puan, dogru: o.dogru, bagli: o.akis.size > 0, cevapladi: !!o.cevap, kazanc: o.kazanc, ok: o.ok })),
-    soru: soruGorunum(), kalanMs: kalanMs(),
+    soru: soruGorunum(), kalanMs: kalanMs(), gecis: OTOMATIK_GECIS,
     sonuc: G.faz === 'sonuc' ? { dogru: s.siklar.findIndex(x => x.dogru), bilgi: s.f,
       sayilar: s.siklar.map((_, i) => liste.filter(o => o.cevap && o.cevap.secim === i).length) } : null };
 }
 function oyuncuDurum(o) {
   const s = G.sorular[G.qi];
   return { rol: 'oyuncu', faz: G.faz, ad: o.ad, av: o.av, puan: o.puan, dogruSayisi: o.dogru, sira: siralama().indexOf(o) + 1, toplam: G.oyuncular.size,
-    soru: soruGorunum(), kalanMs: kalanMs(), secim: o.cevap ? o.cevap.secim : null,
+    soru: soruGorunum(), kalanMs: kalanMs(), gecis: OTOMATIK_GECIS, secim: o.cevap ? o.cevap.secim : null,
     sonuc: G.faz === 'sonuc' ? { ok: o.ok, kazanc: o.kazanc, seri: o.seri, bos: !o.cevap || o.cevap.secim < 0,
       dogruMetin: s.siklar.find(x => x.dogru).t, bilgi: s.f } : null };
 }
@@ -93,7 +94,14 @@ function soruKapat() {
     if (o.ok) { o.seri++; o.dogru++; o.kazanc = puanHesapla(c.kalan, G.ayar.sure, o.seri); o.puan += o.kazanc; }
     else { o.seri = 0; o.kazanc = 0; }
   }
-  G.faz = 'sonuc'; yayinla();
+  G.faz = 'sonuc'; G.bitis = Date.now() + OTOMATIK_GECIS * 1000;
+  G.t = setTimeout(ileri, OTOMATIK_GECIS * 1000); yayinla();
+}
+// Cevap ekranından sonra: sıradaki soru ya da son sorudan sonra kürsü töreni. Öğretmen düğmeye basarsa beklemeden geçer.
+function ileri() {
+  if (G.faz !== 'sonuc') return;
+  clearTimeout(G.t);
+  if (G.qi < G.sorular.length - 1) { G.qi++; tanit(); } else { G.faz = 'final'; yayinla(); }
 }
 function cevapla(o, secim) {
   if (G.faz !== 'soru' || o.cevap || !Number.isInteger(secim) || secim < 0 || secim >= G.sorular[G.qi].siklar.length) return;
@@ -119,7 +127,7 @@ function hostIslem(b) {
     case 'ayar': if (G.faz === 'lobi') { if (ADETLER.includes(b.adet)) G.ayar.adet = b.adet; if (SURELER.includes(b.sure)) G.ayar.sure = b.sure; yayinla(false); } break;
     case 'basla': if (G.faz === 'lobi' && G.oyuncular.size) basla(); break;
     case 'atla': soruKapat(); break;
-    case 'ileri': if (G.faz === 'sonuc') { if (G.qi < G.sorular.length - 1) { G.qi++; tanit(); } else { G.faz = 'final'; yayinla(); } } break;
+    case 'ileri': ileri(); break;
     case 'tekrar': clearTimeout(G.t); G.faz = 'lobi'; G.qi = -1; G.sorular = [];
       for (const o of G.oyuncular.values()) Object.assign(o, { puan: 0, seri: 0, dogru: 0, kazanc: 0, ok: false, cevap: null }); yayinla(); break;
     case 'yeni': yeniOyun(); yayinla(); break;

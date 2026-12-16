@@ -163,6 +163,11 @@ input.pinin{font-family:var(--display);font-size:2.2rem;letter-spacing:.25em;tex
 @keyframes belir{from{opacity:0}to{opacity:1}}
 @keyframes tac{0%{opacity:0;transform:translateX(-50%) translateY(-200px) rotate(-55deg)}55%{opacity:1}100%{opacity:1;transform:translateX(-50%) rotate(-10deg)}}
 @keyframes parilti{from{background-position:0% 50%}to{background-position:220% 50%}}
+/* Cevap ekranındaki otomatik geçiş sayacı */
+.go.gecisli{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:10px}
+.gecis-sn{display:inline-grid;place-items:center;min-width:1.7em;height:1.7em;border-radius:50%;background:rgba(0,0,0,.22);font-size:.95em}
+.gecis-cubuk{position:absolute;left:0;bottom:0;width:100%;height:5px;background:rgba(255,255,255,.8);transform-origin:left center;pointer-events:none}
+.gecis-yazi{margin:0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 
 /* profil resimleri */

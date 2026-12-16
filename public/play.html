@@ -136,11 +136,13 @@ function durumCiz(){
     <div class="big">${HARF[D.secim] || ''}</div><p class="muted">Diğer oyuncular bekleniyor…</p></div>`);
 
   if(D.faz === 'sonuc'){ const r = D.sonuc;
-    return ciz(`${ust}<div class="panel center grow pop">
+    ciz(`${ust}<div class="panel center grow pop">
       <div class="verdict ${r.ok?'ok':'no'}">${r.ok ? 'Doğru!' : (r.bos ? 'Süre doldu' : 'Yanlış')}</div>
       <p style="font-weight:800;font-size:1.3rem">${r.ok ? `+${fmt(r.kazanc)} puan${r.seri>1 ? ` · ${r.seri} seri` : ''}` : `Doğru cevap: ${esc(r.dogruMetin)}`}</p>
       <p class="muted">Sıran: <b class="num">${D.sira}</b> / ${D.toplam}</p>
-      <div class="fact"><b>Biliyor muydun?</b>${esc(r.bilgi)}</div></div>`); }
+      <div class="fact"><b>Biliyor muydun?</b>${esc(r.bilgi)}</div>
+      <p class="muted gecis-yazi">${s && s.no === s.toplam ? 'Sonuçlar' : 'Sonraki soru'} <b class="num" id="gecis">${D.gecis}</b> sn içinde</p></div>`);
+    return gecisSayaci(); }
 
   if(D.faz === 'final'){ const g = finalBas ? (performance.now() - finalBas) / 1000 : 99, bir = D.sira === 1;
     return ciz(`<div class="panel center grow final tablet" style="--g:${g.toFixed(2)}s"><div class="ilan">
@@ -150,6 +152,14 @@ function durumCiz(){
         <div class="big">${bir ? '<span class="altin">Birinci oldun!</span>' : D.sira + '. oldun'}</div>
         <p style="font-weight:800;font-size:1.3rem">${esc(D.ad)} · <span class="num">${fmt(D.puan)}</span> puan</p>
         <p class="muted">${D.soru ? D.soru.toplam : ''} sorudan ${D.dogruSayisi} doğru</p></div></div></div>`); }
+}
+
+// Cevap ekranından sonra oyun kendiliğinden geçer; kalan saniye gösterilir.
+function gecisSayaci(){
+  const sn = document.getElementById('gecis'); if(!sn) return;
+  const bitis = D.alindi + D.kalanMs;
+  const tik = () => { const kalan = Math.max(0, bitis - performance.now()); sn.textContent = Math.ceil(kalan/1000); if(kalan > 0) raf = requestAnimationFrame(tik); };
+  tik();
 }
 
 function saat(){

@@ -41,7 +41,7 @@ Tahtada soru sayısını (10, 15 ya da 20) ve soru süresini (15, 20 ya da 30 sa
 - Her soru hem tahtada hem tabletlerde görünür. Öğrenci cevabını tabletinden seçer.
 - Herkes cevaplayınca ya da süre bitince soru kapanır. Beklemek istemezseniz **Süreyi bitir**'e basın.
 - Tahtada doğru cevap, her şıkkı kaç kişinin seçtiği, kısa bir "Biliyor muydun?" bilgisi ve sıralama görünür.
-- Devam etmek için **Sonraki soru**'ya basın.
+- Cevap gösterildikten 3 saniye sonra oyun kendiliğinden sıradaki soruya geçer; son sorudan sonra kürsü töreni başlar. Beklemeden geçmek için **Sonraki soru**'ya basabilirsiniz. Bekleme süresi `server.js` içindeki `OTOMATIK_GECIS` değeridir.
 - Son sorudan sonra kürsü töreni başlar: önce üçüncü, sonra ikinci kürsüye çıkar; trampet sesinin ardından birinci açıklanır, başına taç konur ve ekranda konfetiler patlar. Tabletlerde de sonuç aynı anda açılır; birincinin tabletinde de konfeti patlar. Tören yaklaşık 6 saniye sürer, sonra tam sıralama ve düğmeler çıkar.
 
 ### 5. Yeni tur

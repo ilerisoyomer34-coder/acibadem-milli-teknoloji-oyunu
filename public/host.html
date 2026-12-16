@@ -125,14 +125,15 @@ function durumCiz(){
   }
 
   if(D.faz === 'sonuc'){ const r = D.sonuc, enCok = Math.max(1, ...r.sayilar), son = s.no === s.toplam;
-    return ciz(`${hud}<h2 class="q small">${esc(s.q)}</h2>
+    ciz(`${hud}<h2 class="q small">${esc(s.q)}</h2>
       <div class="tiles" style="flex:none">${s.siklar.map((t,i) => `<button class="tile t${i+1} ${i===r.dogru?'':'dim'}" disabled><span class="fill" style="width:${r.sayilar[i]/enCok*100}%"></span>
         <span class="key">${HARF[i]}</span><span class="txt">${esc(t)}</span><span class="cnt num">${i===r.dogru?'✓ ':''}${r.sayilar[i]}</span></button>`).join('')}</div>
       <div class="fact"><b>Biliyor muydun?</b>${esc(r.bilgi)}</div>
       <ol class="board two">${D.oyuncular.slice(0, 6).map((o,i) => `<li><span class="num">${i+1}.</span><span class="nm">${AVATAR.html(o.av, 30)}${esc(o.ad)}</span>
         <span class="gain ${o.ok?'ok':'no'}">${o.ok ? '+'+fmt(o.kazanc) : '—'}</span><span class="num">${fmt(o.puan)}</span></li>`).join('')}</ol>
       <div class="row between"><span class="muted">${n > 6 ? `İlk 6 gösteriliyor · toplam ${n} oyuncu` : ''}</span>
-        <button class="go" data-act="ileri">${son ? 'Sonuçları göster' : 'Sonraki soru'}</button></div>`); }
+        <button class="go gecisli" data-act="ileri">${son ? 'Sonuçları göster' : 'Sonraki soru'}<span class="gecis-sn num" id="gecis">${D.gecis}</span><span class="gecis-cubuk" id="gecisCubuk"></span></button></div>`);
+    return gecisSayaci(); }
 
   if(D.faz === 'final'){ const L = D.oyuncular, yer = [L[1], L[0], L[2]], cls = ['p2','p1','p3'], no = [2,1,3];
     // Tören başladıktan sonra geçen süre; sayfa tören sırasında açıldıysa doğrudan son hâli gösterilir.
@@ -146,6 +147,16 @@ function durumCiz(){
       <ol class="board two gec" style="--g:${g.toFixed(2)}s">${L.map((o,i) => `<li><span class="num">${i+1}.</span><span class="nm">${AVATAR.html(o.av, 30)}${esc(o.ad)}</span>
         <span class="gain">${o.dogru}/${s ? s.toplam : 0} doğru</span><span class="num">${fmt(o.puan)}</span></li>`).join('')}</ol>
       <div class="row gec" style="--g:${g.toFixed(2)}s"><button class="go" data-act="tekrar">Aynı oyuncularla tekrar</button><button class="ghost" data-act="yeni">Yeni oyun (yeni PIN)</button></div>`); }
+}
+
+// Cevap ekranında sunucu birkaç saniye bekleyip kendiliğinden geçer; düğmede kalan saniye ve azalan bir çizgi görünür.
+function gecisSayaci(){
+  const sn = document.getElementById('gecis'), cubuk = document.getElementById('gecisCubuk'); if(!sn) return;
+  const bitis = D.alindi + D.kalanMs, toplam = (D.gecis || 3) * 1000;
+  const tik = () => { const kalan = Math.max(0, bitis - performance.now());
+    sn.textContent = Math.ceil(kalan/1000); cubuk.style.transform = `scaleX(${Math.min(1, kalan/toplam)})`;
+    if(kalan > 0) raf = requestAnimationFrame(tik); };
+  tik();
 }
 
 function saat(){
